@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Keeps the site out of search results; people still reach it through the link on my AniList profile -->
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+  <title>Emir's Forbidden Library · Re:Zero favorites</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Cormorant+SC:wght@600;700&family=Manrope:wght@400;500;600&family=Shippori+Mincho:wght@600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+  <script type="module" src="player.js"></script>
+</head>
+<body>
+  <!-- The library room behind everything -->
+  <div class="backdrop" aria-hidden="true"></div>
+  <div class="backdrop-shade" aria-hidden="true"></div>
+
+  <!-- Dust drifting in the candlelight; app.js adds the specks -->
+  <div class="dust" id="dust" aria-hidden="true"></div>
+
+  <header class="masthead">
+    <div class="masthead__heading">
+      <h1 class="masthead__title">
+        <span class="masthead__owner">Emir's</span>
+        <span class="masthead__name">Forbidden Library</span>
+      </h1>
+      <p class="masthead__kanji" title="Kinshoko, the Forbidden Library">
+        <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+          <defs>
+            <linearGradient id="ornament-fade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="52" y2="0">
+              <stop offset="0" stop-color="#d9b25f" stop-opacity="0" />
+              <stop offset="1" stop-color="#d9b25f" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <svg class="ornament" width="64" height="10" viewBox="0 0 64 10" aria-hidden="true"><path d="M0 5h52" stroke="url(#ornament-fade)" stroke-width="1"/><path d="M58 1l4 4-4 4-4-4z" fill="#d9b25f"/></svg>
+        <span lang="ja">禁書庫</span>
+        <svg class="ornament ornament--flip" width="64" height="10" viewBox="0 0 64 10" aria-hidden="true"><path d="M0 5h52" stroke="url(#ornament-fade)" stroke-width="1"/><path d="M58 1l4 4-4 4-4-4z" fill="#d9b25f"/></svg>
+      </p>
+      <p class="masthead__lede">My Re:Zero favorites, shelved by hand.</p>
+    </div>
+    <p class="masthead__count" id="book-count"></p>
+  </header>
+
+  <main class="bookcase-wrap">
+    <!-- app.js fills these shelves with books -->
+    <div class="bookcase" id="bookcase">
+      <div class="candle candle--left" aria-hidden="true">
+        <span class="candle__glow"></span>
+        <span class="candle__flame"></span>
+        <span class="candle__wax"></span>
+      </div>
+      <div class="candle candle--right" aria-hidden="true">
+        <span class="candle__glow"></span>
+        <span class="candle__flame"></span>
+        <span class="candle__wax"></span>
+      </div>
+
+      <div class="shelf"></div>
+      <div class="shelf"></div>
+      <div class="shelf"></div>
+    </div>
+  </main>
+
+  <!-- The floor the bookcase stands on -->
+  <div class="floor" aria-hidden="true"></div>
+
+  <!-- Credits for the series and its art -->
+  <footer class="credits">
+    <p><cite><a href="https://re-zero-anime.jp/" target="_blank" rel="noopener">Re:ZERO −Starting Life in Another World−</a></cite> created by <a href="https://en.wikipedia.org/wiki/Tappei_Nagatsuki" target="_blank" rel="noopener">Tappei Nagatsuki</a>, published by <a href="https://www.kadokawa.co.jp/" target="_blank" rel="noopener">Kadokawa</a></p>
+    <p>Illustrations by <a href="https://x.com/otsuka_shin" target="_blank" rel="noopener">Shinichiro Otsuka</a> · Anime by <a href="https://w-fox.co.jp/" target="_blank" rel="noopener">White Fox</a> · Music by <a href="https://x.com/Kenichiro_S" target="_blank" rel="noopener">Kenichiro Suehiro</a></p>
+    <p class="credits__note">A fan-made, non-commercial page. All characters, art and music belong to their creators and publishers.
+      If you own something shown here and want it removed, <a href="https://github.com/EemirDuha/rezero-library/issues">open an issue on GitHub</a> and I'll take it down.</p>
+  </footer>
+
+  <!-- Music player; player.js fills in the song. Starts folded up as a record. -->
+  <aside class="player" id="player" aria-label="Music player">
+    <button class="player__record" id="player-toggle" type="button" aria-expanded="false" aria-controls="player-panel" aria-label="Open the music player">
+      <img class="player__cover" id="player-cover" alt="" referrerpolicy="no-referrer">
+    </button>
+
+    <!-- The songs play through Spotify's own player, so no music files are hosted here -->
+    <div class="player__panel" id="player-panel">
+      <div class="player__embed" id="player-embed"></div>
+      <div class="player__switch" id="player-switch">
+        <button class="player__button" id="player-prev" type="button" aria-label="Previous song">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>
+        </button>
+        <p class="player__count" id="player-count"></p>
+        <button class="player__button" id="player-next" type="button" aria-label="Next song">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5l11 7-11 7z"/></svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- The open book. Hidden until a gilded book is clicked. -->
+  <div class="overlay" id="overlay" hidden>
+    <button class="overlay__close" id="close-book" type="button" aria-label="Put the book back">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 4l12 12M16 4L4 16" />
+      </svg>
+    </button>
+
+    <div class="book-stage" id="book-stage">
+      <div class="book" id="book" role="dialog" aria-modal="true" aria-label="Book">
+        <!-- The spine you see while the book comes off the shelf -->
+        <div class="book__spine" aria-hidden="true">
+          <span id="spine-title"></span>
+        </div>
+
+        <!-- Right page: the next favorite -->
+        <section class="page page--right">
+          <div class="page__entry ink" id="page-right"></div>
+          <footer class="page__foot page__foot--right">
+            <span class="page__number" id="page-number-right"></span>
+            <button class="page__turn" id="page-next" type="button" aria-label="Next page">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </footer>
+        </section>
+
+        <!-- The leaf: the cover on its front, the left page on its back -->
+        <div class="leaf">
+          <div class="face face--front" aria-hidden="true">
+            <div class="cover__frame"></div>
+            <!-- The dragon crest, stamped in gold foil -->
+            <div class="cover__crest"><div class="cover__crest-foil"></div></div>
+            <p class="cover__title" id="cover-title"></p>
+            <p class="cover__sub">from the Re:Zero shelf</p>
+          </div>
+
+          <!-- Left page: one favorite -->
+          <section class="face face--back page page--left">
+            <div class="page__entry" id="page-left"></div>
+            <footer class="page__foot page__foot--left">
+              <button class="page__turn" id="page-prev" type="button" aria-label="Previous page">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+              </button>
+              <span class="page__number" id="page-number-left"></span>
+            </footer>
+          </section>
+        </div>
+
+        <!-- The page that turns when you go forward or back; app.js fills both sides -->
+        <div class="turner" id="turner" aria-hidden="true" hidden>
+          <div class="face turner__front page"></div>
+          <div class="face face--back turner__back page"></div>
+        </div>
+
+        <!-- Tells screen readers which favorite is showing -->
+        <p class="visually-hidden" id="page-status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

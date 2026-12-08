@@ -1,0 +1,12 @@
+# Music plays through Spotify now; never commit song files.
+music/
+*.mp3
+*.wav
+*.flac
+*.m4a
+
+# Secrets and editor clutter
+.env
+.DS_Store
+Thumbs.db
+.vscode/
