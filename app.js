@@ -141,6 +141,18 @@ const count = books.length;
 document.getElementById('book-count').textContent =
   `${count} ${count === 1 ? 'book' : 'books'} worth opening`;
 
+// ---------- "Open an issue" link in the credits ----------
+// On GitHub Pages (name.github.io/repo/) the link is worked out from the address, so it
+// always points at this repository's issues, even if the repository is renamed.
+const issuesLink = document.querySelector('.credits__note a');
+if (issuesLink && location.hostname.endsWith('.github.io')) {
+  const owner = location.hostname.split('.')[0];
+  const repo = location.pathname.split('/').filter(Boolean)[0];
+  issuesLink.href = repo ? `https://github.com/${owner}/${repo}/issues` : `https://github.com/${owner}/${owner}.github.io/issues`;
+}
+issuesLink?.setAttribute('target', '_blank');
+issuesLink?.setAttribute('rel', 'noopener');
+
 // ---------- Singers in the credits ----------
 // Everyone who sings or plays a song listed in the books (or in the record player)
 // is credited at the bottom of the page, read straight from data.js, so a new song's

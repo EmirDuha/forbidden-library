@@ -3,11 +3,12 @@
 //
 // A member can be a plain name ('Emilia') or { name, anilist } with the character's
 // AniList id, the number in its page address: anilist.co/character/88572/Emilia → 88572.
-// Plain names are looked up by search, picking the most-favorited match, which is right
-// for nearly every Re:Zero character; give an id for the few that come out wrong.
+// Plain names are looked up by search: among the matches, the most-favorited character
+// who appears in Re:Zero is chosen, so a "Rom" or "Felt" from another series is skipped.
+// Give an id for any that still come out wrong.
 
 const API = 'https://graphql.anilist.co';
-const CACHE_KEY = 'library-anilist-v1';
+const CACHE_KEY = 'library-anilist-v3';
 const CACHE_DAYS = 7;
 
 const memberName = (member) => (typeof member === 'string' ? member : member.name);
@@ -36,35 +37,64 @@ function writeCache(portraits) {
 const portraits = readCache();
 let pending = null;
 
-// ---------- One request for everyone who isn't known yet ----------
-async function fetchMissing(members) {
-  const missing = members.filter((member) => !(keyOf(member) in portraits));
-  if (missing.length === 0) return;
+// ---------- Asking AniList ----------
+// Members given by id are fetched together in one small request. Members given only by
+// name are looked up a few at a time (searching costs more, and AniList limits how big
+// one request may be).
+const BASIC = 'id name { full } image { large } siteUrl';
+const SEARCH = `${BASIC} media(perPage: 3) { nodes { title { romaji english } } }`;
+const BATCH = 4;
 
-  const fields = 'id name { full } image { large } siteUrl';
-  const parts = missing.map((member, i) =>
-    memberId(member)
-      ? `c${i}: Character(id: ${Number(memberId(member))}) { ${fields} }`
-      : `c${i}: Page(perPage: 1) { characters(search: ${JSON.stringify(memberName(member))}, sort: FAVOURITES_DESC) { ${fields} } }`
-  );
-
+async function ask(query) {
   const response = await fetch(API, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({ query: `{ ${parts.join('\n')} }` }),
+    body: JSON.stringify({ query }),
   });
-  const { data } = await response.json();
-  if (!data) return;
+  const { data, errors } = await response.json();
+  if (errors) console.warn('AniList:', errors.map((error) => error.message).join('; '));
+  return data;
+}
 
-  missing.forEach((member, i) => {
-    const found = data[`c${i}`]?.characters?.[0] ?? data[`c${i}`];
-    if (!found?.image) return;
-    portraits[keyOf(member)] = found.image.large;
-    // Handy for checking the search picked the right person (F12 → Console).
-    console.info(`AniList: "${memberName(member)}" → ${found.name.full} (${found.siteUrl})`);
-  });
+function keep(member, found) {
+  if (!found?.image) {
+    console.warn(`AniList: no Re:Zero character found for "${memberName(member)}". Check the spelling or give its id.`);
+    return;
+  }
+  portraits[keyOf(member)] = found.image.large;
+  // Handy for checking the right person came back (F12 → Console).
+  console.info(`AniList: "${memberName(member)}" → ${found.name.full} (${found.siteUrl})`);
+}
+
+async function fetchById(members) {
+  const ids = [...new Set(members.map((member) => Number(memberId(member))))];
+  const data = await ask(`{ Page(perPage: 50) { characters(id_in: [${ids.join(',')}]) { ${BASIC} } } }`);
+  const byId = new Map((data?.Page?.characters ?? []).map((character) => [character.id, character]));
+  members.forEach((member) => keep(member, byId.get(Number(memberId(member)))));
+}
+
+async function fetchByName(batch) {
+  const parts = batch.map(
+    (member, i) => `c${i}: Page(perPage: 6) { characters(search: ${JSON.stringify(memberName(member))}, sort: FAVOURITES_DESC) { ${SEARCH} } }`
+  );
+  const data = await ask(`{ ${parts.join('\n')} }`);
+  if (!data) return;
+  batch.forEach((member, i) => keep(member, data[`c${i}`]?.characters?.find(inReZero)));
+}
+
+async function fetchMissing(members) {
+  const missing = members.filter((member) => !(keyOf(member) in portraits));
+  const withId = missing.filter(memberId);
+  const byName = missing.filter((member) => !memberId(member));
+  if (withId.length) await fetchById(withId);
+  for (let i = 0; i < byName.length; i += BATCH) await fetchByName(byName.slice(i, i + BATCH));
   writeCache(portraits);
 }
+
+// Does this character appear in any Re:Zero anime, novel or manga?
+const REZERO = /re\s*:?\s*zero/i;
+const inReZero = (character) =>
+  character.media?.nodes?.some((media) => REZERO.test(media.title?.romaji ?? '') || REZERO.test(media.title?.english ?? ''));
 
 // Start fetching every member once; later calls share the same request.
 export function loadPortraits(members) {
