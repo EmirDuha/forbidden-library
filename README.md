@@ -1,4 +1,4 @@
-# Emir's Forbidden Library
+# Forbidden Library
 
 My Re:Zero favorites, shelved by hand: characters, arcs, camps, fights, music, openings & endings and moments, laid out as books on Beatrice's shelves.
 
