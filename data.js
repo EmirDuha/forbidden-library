@@ -176,16 +176,16 @@ export const books = [
         layout: 'themes', // one spread: openings on the left page, endings on the right
         // Put each list in your order; "from" is optional.
         openings: [
-            { title: 'Redo', artist: 'Konomi Suzuki', from: 'Season 1' },
-            { title: 'Paradisus-Paradoxum', artist: 'MYTH & ROID', from: 'Season 1' },
             { title: 'Realize', artist: 'Konomi Suzuki', from: 'Season 2' },
+            { title: 'Recollect', artist: 'Konomi Suzuki feat. Ashnikko', from: 'Season 4' },
             { title: 'Long shot', artist: 'Mayu Maeshima', from: 'Season 2' },
             { title: 'Reweave', artist: 'Konomi Suzuki', from: 'Season 3' },
-            { title: 'Recollect', artist: 'Konomi Suzuki feat. Ashnikko', from: 'Season 4' },
+            { title: 'Redo', artist: 'Konomi Suzuki', from: 'Season 1' },
+            { title: 'Paradisus-Paradoxum', artist: 'MYTH & ROID', from: 'Season 1' },
         ],
         endings: [
-            { title: 'STYX HELIX', artist: 'MYTH & ROID', from: 'Season 1' },
             { title: 'Stay Alive', artist: 'Emilia (Rie Takahashi)', from: 'Season 1' },
+            { title: 'STYX HELIX', artist: 'MYTH & ROID', from: 'Season 1' },
             { title: 'Memento', artist: 'nonoc', from: 'Season 2' },
             { title: 'Believe in You', artist: 'nonoc', from: 'Season 2' },
             { title: 'NOX LUX', artist: 'MYTH & ROID', from: 'Season 3' },
