@@ -31,6 +31,86 @@ body {
   color: var(--paper);
 }
 
+/* ---------- Spoiler warning when the site opens (gate.js) ---------- */
+/* Until gate.js has run, the room is already dimmed, so nothing flashes past unwarned. */
+body:not(.gate-ready)::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(8, 4, 12, 0.78);
+}
+
+body.is-gated {
+  overflow: hidden;
+}
+
+.spoiler-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  width: 100%;
+  padding: 24px;
+  border: none;
+  background: rgba(8, 4, 12, 0.78);
+  backdrop-filter: blur(4px);
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: opacity 0.7s ease;
+}
+
+.spoiler-gate.is-lifting {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.spoiler-gate:focus-visible {
+  outline: none;
+}
+
+.spoiler-gate__title {
+  max-width: 16ch;
+  font-family: var(--numbers), 'Times New Roman', Times, serif; /* plain, strong capitals */
+  font-size: clamp(2.2rem, 6.2vw, 5rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: 0.02em;
+  background: linear-gradient(180deg, #fbeec4 0%, #e8c877 38%, #b8893a 62%, #f0d48a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 3px 0 rgba(40, 20, 10, 0.7)) drop-shadow(0 0 30px rgba(217, 178, 95, 0.3));
+}
+
+.spoiler-gate__hint {
+  font-family: var(--serif);
+  font-size: clamp(1.1rem, 2vw, 1.4rem);
+  font-style: italic;
+  letter-spacing: 0.04em;
+  color: rgba(240, 222, 180, 0.85);
+  animation: gate-breathe 2.6s ease-in-out infinite;
+}
+
+@keyframes gate-breathe {
+  50% { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spoiler-gate {
+    transition: none;
+  }
+
+  .spoiler-gate__hint {
+    animation: none;
+  }
+}
+
 /* ---------- The room ---------- */
 /* The library picture, softened and dimmed so the bookcase stays the focus */
 .backdrop {
@@ -655,6 +735,487 @@ body.is-reading {
   pointer-events: none;
 }
 
+/* Fights: crossed swords, the fight's name, the two sides across a gold "vs" */
+.fight__swords {
+  width: 92px;
+  height: 92px;
+  margin: 4px 0 2px;
+  color: var(--ink-rank);
+  opacity: 0.85;
+}
+
+.fight__swords svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.fight__versus {
+  display: grid;
+  /* "vs" stays in the middle of the page; each side is centred in its own half,
+     so the space between "vs" and the names grows or shrinks with their length */
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 380px;
+  margin-top: 6px;
+}
+
+.fight__side {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fight__side {
+  text-align: center;
+}
+
+.fight__fighter {
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.fight__vs {
+  font-family: var(--serif);
+  font-size: 34px;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--gold);
+  text-shadow: 0 0 10px rgba(217, 178, 95, 0.45);
+}
+
+.fight__arc {
+  margin: 10px 0 0;
+  padding: 3px 14px;
+  border: 1px solid rgba(176, 130, 58, 0.5);
+  border-radius: 999px;
+  font-family: var(--serif);
+  font-size: 14px;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+/* ---------- Old, stained paper (Fights book) ----------
+   Yellowed paper with darker, burnt-looking edges, a couple of water stains, a cup
+   ring and a fine grain; the spine shadow stays on top. Blood splatters (drawn in
+   app.js) sit on the paper, under the writing. */
+.book--aged {
+  --paper: #e2cda2;
+  --edges: radial-gradient(ellipse 75% 70% at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(105, 62, 22, 0.32) 100%);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .15 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+.book--aged .page {
+  isolation: isolate; /* keeps the blood above the paper and below the words */
+}
+
+/* left and right pages get their water stains in different places */
+.book--aged .page--right,
+.book--aged .page--sheet-right {
+  background-image:
+    linear-gradient(90deg, rgba(70, 45, 20, 0.32), rgba(70, 45, 20, 0) 14%),
+    var(--edges),
+    radial-gradient(circle at 80% 24%, rgba(150, 100, 40, 0.15) 0 40px, rgba(150, 100, 40, 0) 90px),
+    radial-gradient(circle at 30% 88%, rgba(130, 85, 35, 0.12) 0 50px, rgba(130, 85, 35, 0) 110px),
+    var(--grain);
+}
+
+.book--aged .page--left,
+.book--aged .page--sheet-left {
+  background-image:
+    linear-gradient(270deg, rgba(70, 45, 20, 0.32), rgba(70, 45, 20, 0) 14%),
+    var(--edges),
+    radial-gradient(circle at 16% 70%, rgba(140, 92, 38, 0.14) 0 55px, rgba(140, 92, 38, 0) 115px),
+    radial-gradient(circle at 72% 12%, rgba(130, 85, 35, 0.1) 0 30px, rgba(130, 85, 35, 0) 75px),
+    var(--grain);
+}
+
+/* page numbers and the turn buttons in the same old paper colour */
+.book--aged .page__number,
+.book--aged .page__turn {
+  background: rgba(226, 205, 162, 0.9);
+}
+
+.book--aged .page__turn:hover:not(:disabled) {
+  background: #d6bd8c;
+}
+
+.blood {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.62; /* soaked into the paper rather than fresh */
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+.blood svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* OP & ED: openings ranked on the left page, endings on the right */
+.themes__heading {
+  margin: 14px 0 6px;
+  font-family: var(--serif);
+  font-size: 30px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--ink);
+}
+
+.themes {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 340px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.themes__song {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.themes__rank {
+  flex: none;
+  width: 34px;
+  font-family: var(--numbers);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  color: var(--ink-rank);
+}
+
+/* number one gets the gold */
+.themes__song--first .themes__rank {
+  font-size: 42px;
+  color: var(--gold);
+  text-shadow: 0 0 12px rgba(217, 178, 95, 0.55);
+}
+
+.themes__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  text-align: left;
+}
+
+.themes__title {
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.themes__about {
+  font-family: var(--serif);
+  font-size: 15px;
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+/* Lists labelled by where each song is from (Music: one track per season) */
+.themes--labelled {
+  max-width: 380px;
+  gap: 16px;
+}
+
+.themes__from {
+  flex: none;
+  width: 108px;
+  font-family: var(--serif);
+  font-size: 16px;
+  font-style: italic;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: right;
+  color: var(--ink-rank);
+}
+
+/* Music: each song is a record. Grooves, a soft shine that stays put while the
+   disc turns, the album cover as the label, and a hole in the middle. */
+.records {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center; /* a shorter last row sits in the middle */
+  gap: 18px 0;
+  width: 100%;
+  max-width: 390px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.records__item {
+  flex: 0 0 33.333%;
+  box-sizing: border-box;
+  padding: 0 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  text-align: center;
+}
+
+.record {
+  position: relative;
+  display: block;
+  width: 100px;
+  height: 100px;
+  margin-bottom: 6px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  box-shadow: 0 6px 14px rgba(40, 20, 5, 0.35);
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* 7–9 songs: three rows of smaller records */
+.records--many {
+  gap: 10px 0;
+  margin-top: 8px;
+}
+
+.records--many .record {
+  width: 78px;
+  height: 78px;
+  margin-bottom: 4px;
+}
+
+.records--many .records__title {
+  font-size: 14px;
+}
+
+.records--many .records__from {
+  font-size: 12px;
+}
+
+.record--silent {
+  cursor: default;
+  opacity: 0.75;
+}
+
+button.record:hover,
+button.record:focus-visible {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 20px rgba(40, 20, 5, 0.4);
+}
+
+button.record:focus-visible {
+  outline: 2px solid var(--ink-rank);
+  outline-offset: 4px;
+}
+
+/* the shine: light catching the grooves, fixed while the disc spins */
+.record::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 30deg, rgba(255, 255, 255, 0) 0deg, rgba(255, 255, 255, 0.14) 25deg, rgba(255, 255, 255, 0) 60deg, rgba(255, 255, 255, 0) 180deg, rgba(255, 255, 255, 0.1) 210deg, rgba(255, 255, 255, 0) 245deg);
+  pointer-events: none;
+}
+
+.record__disc {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(0, 0, 0, 0) 0 30%, rgba(0, 0, 0, 0.5) 30.5% 32%, rgba(0, 0, 0, 0) 32.5%),
+    repeating-radial-gradient(circle, #16110f 0 1.6px, #221a17 1.6px 2.6px);
+  animation: spin 3.2s linear infinite;
+  animation-play-state: paused;
+}
+
+.record.is-playing .record__disc {
+  animation-play-state: running;
+}
+
+.record.is-playing {
+  box-shadow: 0 6px 14px rgba(40, 20, 5, 0.35), 0 0 0 3px rgba(217, 178, 95, 0.6), 0 0 22px rgba(217, 178, 95, 0.55);
+}
+
+/* the label in the middle: the album cover, or gold paper until it loads */
+.record__label {
+  position: relative;
+  width: 40%;
+  height: 40%;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle, #e9c77a, #b98a3c);
+}
+
+.record__label img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* the hole */
+.record__label::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: #1a1210;
+}
+
+.records__title {
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.records__from {
+  font-family: var(--serif);
+  font-size: 13px;
+  font-style: italic;
+  color: var(--ink-rank);
+}
+
+/* Camps: each member's AniList portrait in a small gold-ringed circle, name underneath */
+.camp {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center; /* a shorter last row sits in the middle */
+  gap: 24px 0;
+  width: 100%;
+  max-width: 380px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.camp--many {
+  max-width: 380px;
+}
+
+/* 9–12 members: four across, three rows */
+.camp--lots {
+  gap: 12px 0;
+  max-width: 390px;
+  margin-top: 10px;
+}
+
+.camp--lots .camp__portrait {
+  width: 64px;
+  height: 64px;
+  font-size: 18px;
+}
+
+.camp--lots .camp__name {
+  font-size: 14px;
+}
+
+/* 13 or more: five across */
+.camp--crowd {
+  gap: 10px 0;
+  max-width: 400px;
+  margin-top: 8px;
+}
+
+.camp--crowd .camp__portrait {
+  width: 54px;
+  height: 54px;
+  font-size: 16px;
+}
+
+.camp--crowd .camp__name {
+  font-size: 13px;
+}
+
+.camp[style*="--columns: 2"] {
+  max-width: 260px;
+}
+
+.camp__member {
+  flex: 0 0 calc(100% / var(--columns, 3));
+  padding: 0 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-width: 0;
+  text-align: center;
+}
+
+.camp__portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: rgba(120, 90, 50, 0.14);
+  box-shadow: 0 0 0 2px rgba(176, 130, 58, 0.75), 0 0 0 5px rgba(176, 130, 58, 0.14);
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--ink-rank);
+}
+
+.camp--many {
+  gap: 20px 0;
+}
+
+.camp--many .camp__portrait {
+  width: 78px;
+  height: 78px;
+  font-size: 20px;
+}
+
+.camp__portrait img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 15%; /* AniList portraits are tall; keep the face */
+}
+
+.camp__name {
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
 /* Spreads (the Arcs book): one wide illustration across both pages.
    The picture is laid out twice the page width, so each page shows its half. */
 .spread {
@@ -1267,6 +1828,46 @@ body.is-reading {
 
   .turner {
     display: none;
+  }
+
+  /* smaller portraits so four fit across a phone page */
+  .camp__portrait {
+    width: 80px;
+    height: 80px;
+  }
+
+  .camp--many {
+    gap: 16px 0;
+  }
+
+  .camp--many .camp__portrait {
+    width: 60px;
+    height: 60px;
+    font-size: 17px;
+  }
+
+  .camp--many .camp__name {
+    font-size: 14px;
+  }
+
+  .camp--lots,
+  .camp--crowd {
+    gap: 12px 0;
+  }
+
+  .camp--lots .camp__portrait {
+    width: 56px;
+    height: 56px;
+  }
+
+  .camp--crowd .camp__portrait {
+    width: 48px;
+    height: 48px;
+  }
+
+  .camp--lots .camp__name,
+  .camp--crowd .camp__name {
+    font-size: 13px;
   }
 
   .cast {

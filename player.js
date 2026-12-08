@@ -1,4 +1,5 @@
 import { tracks } from './data.js';
+import { trackId as idOfLink } from './spotify.js';
 
 // The songs play through Spotify's own embedded player (its official iFrame API),
 // so the site hosts no music files. Visitors logged in to Spotify in their browser
@@ -20,13 +21,7 @@ const EMBED_HEIGHT = 80; // Spotify's compact player
 let current = 0;
 let controller = null; // set once Spotify's player is ready
 
-// Accepts a full Spotify link (https://open.spotify.com/track/…?si=…) or a bare track id.
-function trackId(track) {
-  const link = track.spotify ?? '';
-  const match = link.match(/track[/:]([A-Za-z0-9]+)/);
-  if (match) return match[1];
-  return /^[A-Za-z0-9]{22}$/.test(link) ? link : null;
-}
+const trackId = (track) => idOfLink(track.spotify);
 
 const playable = tracks.filter(trackId);
 
@@ -60,34 +55,46 @@ new MutationObserver(() => {
 // ---------- The record turns while a song plays ----------
 function showPlaying(playing) {
   player.classList.toggle('is-playing', playing);
+  // let the Music book know, so the record of the song that's playing can turn
+  window.dispatchEvent(new CustomEvent('library:nowplaying', { detail: { id: nowPlaying, playing } }));
 }
 
 // ---------- Choosing a song ----------
 function showTrack(track) {
   cover.hidden = !track.cover;
   if (track.cover) cover.src = track.cover;
-  count.textContent = `${current + 1} / ${playable.length}`;
+  count.textContent = playable.includes(track) ? `${current + 1} / ${playable.length}` : '♪';
 }
 
-function loadTrack(index) {
-  current = (index + playable.length) % playable.length;
-  const track = playable[current];
+let nowPlaying = null; // the track id in Spotify's player right now
+
+function load(track, { play = false } = {}) {
+  nowPlaying = trackId(track);
   showTrack(track);
   showPlaying(false);
   if (controller) {
-    controller.loadUri(`spotify:track:${trackId(track)}`);
+    controller.loadUri(`spotify:track:${nowPlaying}`);
+    if (play) controller.play();
   } else if (embedSpot.querySelector('iframe')) {
     embedSpot.querySelector('iframe').src = plainEmbedUrl(track);
   }
+}
+
+function loadTrack(index) {
+  if (playable.length === 0) return;
+  current = (index + playable.length) % playable.length;
+  load(playable[current]);
 }
 
 prevButton.addEventListener('click', () => loadTrack(current - 1));
 nextButton.addEventListener('click', () => loadTrack(current + 1));
 
 // ---------- Spotify's player ----------
+let firstTrack = null; // what Spotify's player opens with
+
 function startWithController(IFrameAPI) {
   const options = {
-    uri: `spotify:track:${trackId(playable[current])}`,
+    uri: `spotify:track:${trackId(firstTrack)}`,
     width: EMBED_WIDTH,
     height: EMBED_HEIGHT,
     theme: 'dark', // Spotify's dark player instead of one tinted by the album cover
@@ -100,6 +107,7 @@ function startWithController(IFrameAPI) {
   IFrameAPI.createController(placeholder, options, (embed) => {
     controller = embed;
     clearTimeout(fallbackTimer);
+    if (playWhenReady) embed.play();
 
     let ended = false;
     embed.addListener('playback_update', ({ data }) => {
@@ -127,7 +135,7 @@ function plainEmbedUrl(track) {
 function startPlain() {
   if (controller || embedSpot.firstChild) return;
   const frame = document.createElement('iframe');
-  frame.src = plainEmbedUrl(playable[current]);
+  frame.src = plainEmbedUrl(firstTrack);
   frame.width = EMBED_WIDTH;
   frame.height = EMBED_HEIGHT;
   frame.title = 'Spotify player';
@@ -148,14 +156,42 @@ function loadSpotify() {
   fallbackTimer = setTimeout(startPlain, 6000);
 }
 
-// ---------- Start ----------
-if (playable.length === 0) {
-  // No Spotify links in data.js yet: keep the page tidy and hide the player.
-  player.hidden = true;
-} else {
-  switcher.hidden = playable.length < 2;
-  showTrack(playable[current]);
+// ---------- Songs picked in the Music book ----------
+// A record clicked in the book plays here: the player opens and Spotify starts the song.
+let started = false;
+let playWhenReady = false;
+
+function start(track, { play = false } = {}) {
+  started = true;
+  player.hidden = false;
+  firstTrack = track;
+  nowPlaying = trackId(track);
+  playWhenReady = play;
+  showTrack(track);
   showPlaying(false);
   setOpen(false);
   loadSpotify();
+}
+
+window.addEventListener('library:play', ({ detail: song }) => {
+  if (!trackId(song)) return;
+  if (!started) start(song, { play: true });
+  else load(song, { play: true });
+  // open after this click has finished (a click outside the player folds it)
+  setTimeout(() => setOpen(true));
+});
+
+// Lifting the spoiler warning is the visitor's first click: start the music then.
+// (Spotify may still ask for a press on its own play button in some browsers.)
+window.addEventListener('library:enter', () => {
+  if (controller && playable.includes(firstTrack)) controller.play();
+});
+
+// ---------- Start ----------
+switcher.hidden = playable.length < 2;
+if (playable.length === 0) {
+  // No songs of its own yet: stay hidden until a record in the Music book is played.
+  player.hidden = true;
+} else {
+  start(playable[current]);
 }
